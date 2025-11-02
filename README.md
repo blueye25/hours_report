@@ -1,54 +1,100 @@
-# HoursReport Crew
+# VoiceWork – מערכת דיווח שעות ב־WhatsApp (FastAPI + Twilio)
 
-Welcome to the HoursReport Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+פרויקט זה מממש מערכת דיווח שעות מלאה מבוססת הודעות WhatsApp. המשתמש מקליד “דיווח חדש” ומקבל סדרת שאלות עד לשמירה ב־SQLite, או מקליד “שאלה” לשאילתות חופשיות על דיווחים קודמים. כל התקשורת מתבצעת דרך Twilio. המערכת בעברית מלאה.
 
-## Installation
+## 📦 תכולה ותיקיות
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
-
-First, if you haven't already, install uv:
-
-```bash
-pip install uv
+```
+hours_report/
+├── backend/
+│   ├── main.py            # FastAPI + לוגיקת ה־flow וה־webhook
+│   ├── db.py              # מודלים (SQLAlchemy) + מיגרציות אוטומטיות
+│   └── voicework.db       # מסד נתונים SQLite (נוצר אוטומטית, לא מועלה ל־git)
+├── crew/                  # קבצי YAML קונספטואליים של צוות/סוכנים (תיעוד ארכיטקטוני)
+├── .env.example           # דוגמה למשתני סביבה
+├── requirements.txt       # חבילות פייתון
+└── README.md              # קובץ זה
 ```
 
-Next, navigate to your project directory and install the dependencies:
+## ⚙️ דרישות והתקנה
 
-(Optional) Lock the dependencies and install them by using the CLI command:
+1) התקן פייתון 3.10–3.13 והכן סביבת venv:
 ```bash
-crewai install
+python -m venv .venv
 ```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/hours_report/config/agents.yaml` to define your agents
-- Modify `src/hours_report/config/tasks.yaml` to define your tasks
-- Modify `src/hours_report/crew.py` to add your own logic, tools and specific args
-- Modify `src/hours_report/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+Windows PowerShell:
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-This command initializes the hours_report Crew, assembling the agents and assigning them tasks as defined in your configuration.
+2) צור `.env` על בסיס `.env.example`:
+```
+WHATSAPP_MODE=twilio   # או mock
+OPENAI_API_KEY=sk-xxxxxx
+TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxx
+TWILIO_WHATSAPP_NUMBER=whatsapp:+1XXXXXXXXXX
+```
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+## ▶️ הרצה מקומית
 
-## Understanding Your Crew
+1) הפעל את השרת:
+```bash
+uvicorn backend.main:app --reload
+```
 
-The hours_report Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+2) חשוף את הפורט לציבור עם ngrok:
+```bash
+ngrok http 8000
+```
+קח את כתובת ה־HTTPS והגדר ב־Twilio (WhatsApp Sandbox/Number) תחת:
+`When a message comes in` → `https://<NGROK>/webhook` (POST)
 
-## Support
+## 💬 Flow דיווח טקסטואלי (ללא קול)
 
-For support, questions, or feedback regarding the HoursReport Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+- “דיווח חדש” → המערכת תשאל ברצף:
+  1) שם הלקוח
+  2) תאריך הפגישה (DD/MM/YYYY)
+  3) כמות השעות (לדוגמה 1.5 או “שעה וחצי”)
+  4) תיאור הפגישה
+  בסוף יוצג סיכום לאישור. “מאשר” ישמור את הדיווח, “לא מאשר” יבטל. יש תמיכה ב־“חזור” (שאלה קודמת) ו־“ביטול”. טיימאאוט שיחה: 15 דקות.
 
-Let's create wonders together with the power and simplicity of crewAI.
+- “שאלה” → תקבל “שאל בשפה חופשית” ותוכל לשאול:
+  - “כמה שעות עשיתי השבוע/בחודש?”
+  - “הדיווחים של <שם לקוח>” (מציג עד 5 אחרונים)
+
+כל הודעה ב־WhatsApp מנותבת ל־`POST /webhook` (טופס x-www-form-urlencoded מטוויליו או JSON במצב בדיקות). ה־endpoint תמיד מחזיר 200.
+
+## 🗄️ מסד נתונים
+
+- `reports` (id, sender, customer, meeting_date, hours, description, status, created_at)
+- `conversations` לניהול מצב השיחה (sender, state, data_json, updated_at)
+
+מיגרציה אוטומטית רצה בעליית השרת ומוסיפה עמודות חסרות (`meeting_date`, `hours`).
+
+## 🧩 טכנולוגיות
+
+- FastAPI, Uvicorn
+- Twilio WhatsApp API
+- SQLite + SQLAlchemy
+- python-dotenv
+
+## 🚀 בדיקה מהירה (ללא Twilio)
+
+אפשר לשלוח JSON ישיר:
+```bash
+curl -X POST http://127.0.0.1:8000/webhook \
+  -H "Content-Type: application/json" \
+  -d '{"sender":"0521234567","audio_url":null}'
+```
+או לדמות form כמו Twilio דרך ngrok/PowerShell.
+
+## 👥 צוות הפיתוח
+
+- רותם שחק – מוביל פיתוח, ארכיטקטורת מערכת ו־AI Flow  
+- תומר לוי – פיתוח Backend ואינטגרציה עם Twilio  
+- גבריאל ברנשטיין – ניהול בסיס נתונים ודשבורד  
+- מורה מנחה: יונתן זוהרי
+
+🔗 **קישור לפרויקט:** [VoiceWork Repository](https://github.com/rotemshachak/VoiceWork)
