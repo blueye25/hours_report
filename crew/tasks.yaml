@@ -1,0 +1,15 @@
+tasks:
+  - id: process_voice
+    description: תהליך מלא של עיבוד הודעה קולית
+    sequence:
+      - agent: voice_intake
+      - agent: speech_processing
+      - agent: database_agent
+      - agent: summary_agent
+
+  - id: query_knowledge
+    description: מענה לשאילתות משתמש על בסיס הנתונים
+    sequence:
+      - agent: knowledge_agent
+
+

@@ -1,0 +1,19 @@
+crew:
+  name: VoiceWork Crew
+  description: צוות סוכנים לעיבוד הודעות קוליות מוואטסאפ ושמירת דיווחי עבודה.
+  version: 1.0
+
+agents:
+  - id: voice_intake
+  - id: speech_processing
+  - id: database_agent
+  - id: summary_agent
+  - id: knowledge_agent
+
+tasks:
+  - import: tasks.yaml
+
+tools:
+  - import: tools.yaml
+
+

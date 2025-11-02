@@ -1,0 +1,34 @@
+tools:
+  - id: whatsapp_api
+    type: communication
+    description: חיבור ל־Twilio WhatsApp API או למצב Mock בהתאם לקובץ .env
+
+  - id: whisper_transcriber
+    type: speech_to_text
+    description: תמלול קובצי קול לטקסט באמצעות OpenAI Whisper
+
+  - id: gpt_processor
+    type: nlu
+    description: עיבוד טקסט והפקת ישויות מובנות
+
+  - id: nlu_parser
+    type: validation
+    description: אימות נתונים באמצעות spaCy או regex
+
+  - id: sqlite_db
+    type: storage
+    description: שמירת נתונים במסד SQLite
+
+  - id: gpt_summarizer
+    type: summarization
+    description: יצירת סיכום בעברית טבעית לאישור המשתמש
+
+  - id: nl_query_engine
+    type: query
+    description: המרת שאילתות בשפה טבעית לשאילתות SQL
+
+  - id: gpt_analyst
+    type: analytics
+    description: ניתוח תובנות עסקיות ויצירת גרפים פשוטים
+
+

@@ -1,0 +1,32 @@
+agents:
+  - id: voice_intake
+    name: Voice Intake Agent
+    role: קבלת הודעות קוליות ותמלולן לטקסט.
+    tools: [whatsapp_api, whisper_transcriber]
+    output: raw_text
+
+  - id: speech_processing
+    name: Speech Processing Agent
+    role: ניתוח טקסט גולמי והפקת נתונים מובנים.
+    tools: [gpt_processor, nlu_parser]
+    output: json_data
+
+  - id: database_agent
+    name: Database Agent
+    role: שמירת הנתונים במסד SQLite וניהול סטטוסים.
+    tools: [sqlite_db]
+    output: record_id
+
+  - id: summary_agent
+    name: Summary & Review Agent
+    role: יצירת סיכום לאישור המשתמש ושליחתו בחזרה לוואטסאפ.
+    tools: [gpt_summarizer, whatsapp_api]
+    output: approval_status
+
+  - id: knowledge_agent
+    name: Knowledge Analyst Agent
+    role: ניתוח נתונים ומתן תשובות לשאילתות חופשיות.
+    tools: [nl_query_engine, gpt_analyst]
+    output: text_or_chart
+
+

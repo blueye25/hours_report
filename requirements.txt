@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn
+sqlalchemy
+openai
+pydantic
+langchain
+twilio
+python-dotenv
+python-multipart
